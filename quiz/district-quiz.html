@@ -77,7 +77,8 @@ function result(){
   const top = Math.max(...Object.values(score));
   const tied = Object.keys(score).filter(k => score[k] === top);
   const n = tied[Math.floor(Math.random()*tied.length)];
-  screen(`<p>You belong to District</p><div class="num">${n}</div><h2>${D[n][0]}</h2><p>${D[n][1]}</p><button id="again">Take the quiz again</button>`);
+  screen(`<p>You belong to District</p><div class="num">${n}</div><h2>${D[n][0]}</h2><p>${D[n][1]}</p><button id="again">Take the quiz again</button><button id="home">Return to quiz menu</button>`);
+  document.getElementById("home").onclick = () => { location.href = "index.html"; };
   document.getElementById("again").onclick = start;
 }
 
