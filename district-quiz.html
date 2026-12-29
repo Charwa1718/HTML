@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which district are you?</title>
+<style>
+:root{--bg:#dfe3e0;--fg:#1d2a30;--card:#f3f5f2;--line:#9aa6a5;--gold:#c08a14;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#172126;--fg:#e6e9e4;--card:#223038;--line:#4d626a;--gold:#e3ac35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1.05rem/1.55 Georgia,serif}
+main{max-width:36rem;margin:auto;padding:2.5rem 1.25rem}
+h1,h2{font-family:"Arial Narrow","Roboto Condensed",Impact,sans-serif;line-height:1.05;margin:0 0 1rem}
+h1{font-size:2.8rem}h2{font-size:1.8rem}
+button{display:block;width:100%;margin:.6rem 0;padding:.9rem 1rem;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-left:.5rem solid var(--line);cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--gold);outline:2px solid var(--gold)}
+progress{width:100%;height:.5rem;accent-color:var(--gold)}
+.num{font:700 11rem/1 "Arial Narrow",Impact,sans-serif;color:var(--gold);border-bottom:.4rem solid var(--gold);margin-bottom:1rem}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+// District number: [industry, result text]
+const D = {
+1:["Luxury goods","You have style and confidence, and you like being noticed. You aim high and make it look easy."],
+2:["Masonry and defense","Disciplined, competitive and loyal. When there is a challenge, you have already trained for it."],
+3:["Technology","You solve problems by taking them apart. Your best weapon is a clever plan."],
+4:["Fishing","Calm, capable and sociable. You adapt like the tide and know how to tie a good knot."],
+5:["Power","Observant and quick. You see how systems work and slip through the gaps."],
+6:["Transportation","Restless and easygoing. You are happiest on the move and take people as they come."],
+7:["Lumber","Blunt, tough and independent. You say what others only think."],
+8:["Textiles","Resourceful and brave. You stitch people together and will stand up when it counts."],
+9:["Grain","Patient and steady. People underestimate you, and you let them."],
+10:["Livestock","Practical and kind. You work hard and can read any creature, people included."],
+11:["Agriculture","Grounded, generous and strong. You know plants, and you look after your own."],
+12:["Coal mining","A stubborn survivor. You protect the people you love, whatever it costs."]};
+
+// Each answer: [text, main district (2 points), second district (1 point)]
+const Q = [
+["The Games begin. What do you do at the Cornucopia?",[["Charge in for the best weapon",2,1],["Grab a backpack and run for the trees",12,7],["Wait and watch where everyone goes",5,9],["Find an ally first",8,4]]],
+["Pick your tool.",[["Axe",7,10],["Trident",4,1],["Bow",12,11],["Wire and a battery",3,5]]],
+["How do friends describe you?",[["Glamorous",1,4],["Smart",3,9],["Dependable",11,10],["Fun to travel with",6,8]]],
+["Your ideal day off?",[["Training or a match",2,7],["By the water",4,6],["Out in a garden or field",9,11],["Looking after animals",10,12]]],
+["The Capitol makes an unfair rule. You…",[["Openly defy it",8,12],["Quietly find a loophole",5,3],["Play along and win anyway",1,2],["Protect whoever it hurts most",11,8]]],
+["Choose a place to live.",[["A mountain fortress",2,3],["A forest cabin",7,12],["A ranch",10,9],["Wherever the train stops",6,5]]],
+["What wins sponsors for you?",[["Charm",1,6],["Raw skill",2,4],["Honesty",10,7],["A surprising trick",5,8]]],
+["Which matters most?",[["Freedom",6,7],["Family",12,11],["Patience",9,10],["Ingenuity",3,5]]]];
+
+const app = document.getElementById("app");
+let i, score;
+
+function screen(html){ app.innerHTML = html; window.scrollTo(0,0); }
+
+function start(){
+  i = 0; score = {};
+  screen('<h1>Which district are you?</h1><p>Eight questions decide where in Panem you belong.</p><button id="go">Start the quiz</button>');
+  document.getElementById("go").onclick = ask;
+}
+
+function ask(){
+  const [text, answers] = Q[i];
+  screen(`<progress max="${Q.length}" value="${i}"></progress><p>Question ${i+1} of ${Q.length}</p><h2>${text}</h2>`);
+  answers.forEach(([label,a,b]) => {
+    const btn = document.createElement("button");
+    btn.textContent = label;
+    btn.onclick = () => {
+      score[a] = (score[a]||0) + 2;
+      score[b] = (score[b]||0) + 1;
+      ++i < Q.length ? ask() : result();
+    };
+    app.appendChild(btn);
+  });
+}
+
+function result(){
+  const top = Math.max(...Object.values(score));
+  const tied = Object.keys(score).filter(k => score[k] === top);
+  const n = tied[Math.floor(Math.random()*tied.length)];
+  screen(`<p>You belong to District</p><div class="num">${n}</div><h2>${D[n][0]}</h2><p>${D[n][1]}</p><button id="again">Take the quiz again</button>`);
+  document.getElementById("again").onclick = start;
+}
+
+start();
+</script>
+</body>
+</html>
